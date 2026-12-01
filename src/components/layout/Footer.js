@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { Instagram, Linkedin, Twitter, Youtube } from 'lucide-react';
-import { REGISTER_URL } from '../lib/site';
 
 export default function Footer() {
   return (
@@ -65,7 +64,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href={REGISTER_URL} className="hover:text-white transition-colors">
+                <Link href="/register" className="hover:text-white transition-colors">
                   Get started
                 </Link>
               </li>
