@@ -7,7 +7,7 @@
 cd landingpage
 npm install
 
-# Webapp (runs on http://localhost:3001)
+# Webapp (runs on http://app.borrowgrid.subhr.in)
 cd webapp
 npm install
 ```
@@ -23,7 +23,7 @@ npm run dev
 # Terminal 2: Webapp
 cd webapp
 npm run dev
-# Available at http://localhost:3001
+# Available at http://app.borrowgrid.subhr.in
 ```
 
 ## 3. Build for Production
@@ -108,4 +108,4 @@ For issues or questions about the BorrowGrid project, refer to the main README.m
 | Application | Port | URL |
 |-------------|------|-----|
 | Landing Page | 3000 | http://localhost:3000 |
-| Webapp | 3001 | http://localhost:3001 |
+| Webapp | 3001 | http://app.borrowgrid.subhr.in |

@@ -70,14 +70,14 @@ borrowgrid/                                 (Workspace root)
 cd C:\Users\subhr\OneDrive\Desktop\borrowgrid\webapp
 npm run dev
 ```
-Runs at `http://localhost:3001`
+Runs at `http://app.borrowgrid.subhr.in`
 
 ### Production Build
 ```bash
 npm run build
 npm start
 ```
-Starts on `http://localhost:3001`
+Starts on `http://app.borrowgrid.subhr.in`
 
 ### Linting
 ```bash

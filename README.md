@@ -27,7 +27,7 @@ npm install
 # Run development server (port 3001)
 npm run dev
 
-# Open http://localhost:3001 in your browser
+# Open http://app.borrowgrid.subhr.in in your browser
 ```
 
 ### Project Structure
