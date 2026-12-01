@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap');
+@import url('https://api.fontshare.com/v2/css?f[]=aspekta@400,500,600,700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -15,11 +15,20 @@ html, body {
 }
 
 body {
-  font-family: 'Manrope', sans-serif;
+  font-family: 'Aspekta', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 16px;
   line-height: 1.5;
-  color: #000000;
-  background-color: #FFFFFF;
+  color: #f2f2ef;
+  background-color: #121212;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+[role="button"],
+.btn-primary,
+.btn-secondary,
+.btn-tertiary {
+  border-radius: 0px !important;
 }
 
 #__next {

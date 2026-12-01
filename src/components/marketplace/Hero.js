@@ -6,11 +6,9 @@ export default function Hero() {
     <section className="bg-white-pure py-16 md:py-24 lg:py-32">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="max-w-2xl mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-black-pure mb-6">
-            Borrow what you need.
-          </h1>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-grey-muted mb-6">
-            Lend what you don&apos;t.
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-black-pure leading-[1.02] tracking-[-0.04em] mb-6">
+            <span className="block">Borrow what you need.</span>
+            <span className="block text-grey-muted">Lend what you don&apos;t.</span>
           </h1>
 
           <p className="text-lg md:text-xl text-charcoal mb-10 leading-relaxed">
