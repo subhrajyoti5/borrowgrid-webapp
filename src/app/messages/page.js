@@ -60,6 +60,28 @@ export default function MessagesPage() {
     };
   }, [selectedConv, user]);
 
+  async function handleRentalAction(endpoint) {
+    if (!user || !selectedConv) return;
+    const token = await user.getIdToken();
+    const res = await fetch(`${API_BASE}${endpoint}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({}),
+    });
+    if (res.ok) {
+      const msgRes = await fetch(`${API_BASE}/conversations/${selectedConv.id}/messages`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (msgRes.ok) {
+        const j = await msgRes.json();
+        if (j?.data) setMessages(j.data);
+      }
+    }
+  }
+
   async function handleSend(e) {
     e.preventDefault();
     if (!draft.trim() || !selectedConv || !user) return;
@@ -138,10 +160,67 @@ export default function MessagesPage() {
             </div>
 
             {selectedConv ? (
-              <form
-                onSubmit={handleSend}
-                className="p-4 border-t border-white/10 flex gap-2"
-              >
+              <div>
+                {/* Contextual Rental Action Chips */}
+                <div className="px-4 py-2.5 border-t border-white/10 flex flex-wrap gap-2 bg-[#141413]">
+                  {selectedConv.inquiry?.id ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleRentalAction(`/inquiries/${selectedConv.inquiry.id}/accept`)}
+                        className="px-3 py-1.5 bg-[#f2f2ef] text-[#121212] text-xs font-semibold"
+                      >
+                        Confirmed
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRentalAction(`/inquiries/${selectedConv.inquiry.id}/decline`)}
+                        className="px-3 py-1.5 bg-[#242423] border border-white/15 text-white/80 text-xs"
+                      >
+                        Rejected
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRentalAction(`/inquiries/${selectedConv.inquiry.id}/close`)}
+                        className="px-3 py-1.5 bg-[#242423] border border-white/15 text-white/80 text-xs"
+                      >
+                        Cancelled
+                      </button>
+                    </>
+                  ) : null}
+                  {selectedConv.booking?.id ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleRentalAction(`/bookings/${selectedConv.booking.id}/return/confirm`)}
+                        className="px-3 py-1.5 bg-[#242423] border border-white/15 text-white/85 text-xs"
+                      >
+                        Returned
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRentalAction(`/bookings/${selectedConv.booking.id}/return/receipt`)}
+                        className="px-3 py-1.5 bg-[#f2f2ef] text-[#121212] text-xs font-semibold"
+                      >
+                        Completed
+                      </button>
+                    </>
+                  ) : null}
+                  {selectedConv.listing?.id ? (
+                    <button
+                      type="button"
+                      onClick={() => handleRentalAction(`/listings/${selectedConv.listing.id}/lend-again`)}
+                      className="px-3 py-1.5 bg-[#242423] border border-white/15 text-white/85 text-xs"
+                    >
+                      Lend it again
+                    </button>
+                  ) : null}
+                </div>
+
+                <form
+                  onSubmit={handleSend}
+                  className="p-4 border-t border-white/10 flex gap-2"
+                >
                 <input
                   type="text"
                   value={draft}
@@ -157,6 +236,7 @@ export default function MessagesPage() {
                   Send
                 </button>
               </form>
+              </div>
             ) : null}
           </div>
         </div>
