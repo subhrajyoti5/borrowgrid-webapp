@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Camera, ImagePlus, X } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 
 const API_BASE =
@@ -16,8 +17,28 @@ export default function ListItemPage() {
   const [locality, setLocality] = useState('Patia, Near KIIT Campus');
   const [city, setCity] = useState('Bhubaneswar');
   const [description, setDescription] = useState('');
+  const [images, setImages] = useState([]); // { file, preview }
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  function handleFileSelect(e) {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    const next = files.slice(0, 5 - images.length).map((file) => ({
+      file,
+      preview: URL.createObjectURL(file),
+    }));
+    setImages((prev) => [...prev, ...next]);
+    e.target.value = '';
+  }
+
+  function removeImage(index) {
+    setImages((prev) => {
+      const target = prev[index];
+      if (target?.preview) URL.revokeObjectURL(target.preview);
+      return prev.filter((_, i) => i !== index);
+    });
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -56,6 +77,36 @@ export default function ListItemPage() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.message || 'Failed to publish listing');
+
+      const listingId = json.data?.id;
+      if (listingId && images.length > 0) {
+        await Promise.all(
+          images.map(async ({ file }, position) => {
+            const urlRes = await fetch(`${API_BASE}/listings/${listingId}/images`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({
+                contentType: file.type || 'image/jpeg',
+                position,
+              }),
+            });
+            if (!urlRes.ok) return;
+            const urlJson = await urlRes.json();
+            const uploadUrl = urlJson.data?.uploadUrl;
+            if (uploadUrl) {
+              await fetch(uploadUrl, {
+                method: 'PUT',
+                headers: { 'Content-Type': file.type || 'image/jpeg' },
+                body: file,
+              });
+            }
+          })
+        );
+      }
+
       router.push('/dashboard');
     } catch (err) {
       setError(err.message);
@@ -81,6 +132,64 @@ export default function ListItemPage() {
         ) : null}
 
         <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label className="block text-xs uppercase tracking-wider text-white/60 mb-2">
+              Product Photos (up to 5)
+            </label>
+            <div className="flex flex-wrap gap-3">
+              {/* Mobile-only Camera Capture */}
+              <label className="md:hidden cursor-pointer px-4 py-3 bg-[#242423] border border-white/15 hover:border-white/35 text-xs font-medium text-[#f2f2ef] inline-flex items-center gap-2">
+                <Camera size={16} />
+                <span>Take Photo</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handleFileSelect}
+                  className="hidden"
+                />
+              </label>
+
+              {/* File Upload */}
+              <label className="cursor-pointer px-4 py-3 bg-[#121212] border border-white/15 hover:border-white/35 text-xs font-medium text-[#f2f2ef] inline-flex items-center gap-2">
+                <ImagePlus size={16} />
+                <span>Upload Image</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={handleFileSelect}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            {images.length > 0 ? (
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 mt-3">
+                {images.map((img, i) => (
+                  <div
+                    key={img.preview}
+                    className="relative aspect-square bg-[#121212] border border-white/15 overflow-hidden"
+                  >
+                    <img
+                      src={img.preview}
+                      alt={`Preview ${i + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeImage(i)}
+                      aria-label="Remove image"
+                      className="absolute top-1 right-1 p-1 bg-[#121212]/80 text-white hover:bg-black"
+                    >
+                      <X size={12} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </div>
+
           <div>
             <label className="block text-xs uppercase tracking-wider text-white/60 mb-2">
               Item Title
