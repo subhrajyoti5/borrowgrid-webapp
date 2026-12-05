@@ -1,11 +1,21 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { onAuthStateChanged } from 'firebase/auth';
 import { Menu, X, Search, MessageCircle, User } from 'lucide-react';
+import { auth } from '@/lib/firebase';
 
 export default function Navigation() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (fbUser) => {
+      setUser(fbUser);
+    });
+    return () => unsub();
+  }, []);
 
   return (
     <nav className="sticky top-0 z-50 bg-white-pure border-b border-grey-border">
@@ -68,22 +78,30 @@ export default function Navigation() {
                 <MessageCircle size={20} className="text-black-pure" />
               </Link>
 
-              {/* Sign In */}
-              <Link
-                href="/login"
-                className="text-black-pure hover:text-grey-muted transition-colors text-sm font-medium"
-              >
-                Sign In
-              </Link>
-
-              {/* User Profile Menu */}
-              <Link
-                href="/dashboard"
-                className="p-2 hover:bg-white-off rounded-md transition-colors"
-                title="Profile"
-              >
-                <User size={20} className="text-black-pure" />
-              </Link>
+              {user ? (
+                <>
+                  <Link
+                    href="/dashboard"
+                    className="text-black-pure hover:text-grey-muted transition-colors text-sm font-medium"
+                  >
+                    Dashboard
+                  </Link>
+                  <Link
+                    href="/profile"
+                    className="p-2 hover:bg-white-off transition-colors"
+                    title="Profile"
+                  >
+                    <User size={20} className="text-black-pure" />
+                  </Link>
+                </>
+              ) : (
+                <Link
+                  href="/login"
+                  className="text-black-pure hover:text-grey-muted transition-colors text-sm font-medium"
+                >
+                  Sign In
+                </Link>
+              )}
             </div>
           </div>
         </div>
