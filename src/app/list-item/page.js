@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Camera, ImagePlus, X } from 'lucide-react';
 import { auth } from '@/lib/firebase';
@@ -11,7 +11,27 @@ const API_BASE =
 export default function ListItemPage() {
   const router = useRouter();
   const [title, setTitle] = useState('');
+  const [categories, setCategories] = useState([
+    { id: 'bikes', name: 'Bikes' },
+    { id: 'cameras', name: 'Cameras' },
+    { id: 'tents', name: 'Tents' },
+    { id: 'gaming', name: 'Gaming' },
+    { id: 'tools', name: 'Tools' },
+    { id: 'sports', name: 'Sports' },
+  ]);
   const [categoryId, setCategoryId] = useState('bikes');
+
+  useEffect(() => {
+    fetch(`${API_BASE}/categories`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (json?.data && Array.isArray(json.data) && json.data.length > 0) {
+          setCategories(json.data);
+          setCategoryId(json.data[0].id);
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [condition, setCondition] = useState('LIKE_NEW');
   const [priceInr, setPriceInr] = useState('');
   const [locality, setLocality] = useState('Patia, Near KIIT Campus');
@@ -215,12 +235,11 @@ export default function ListItemPage() {
                 onChange={(e) => setCategoryId(e.target.value)}
                 className="w-full bg-[#121212] border border-white/15 px-3 py-3 text-sm text-[#f2f2ef]"
               >
-                <option value="bikes">Bikes</option>
-                <option value="cameras">Cameras</option>
-                <option value="tents">Tents</option>
-                <option value="gaming">Gaming</option>
-                <option value="tools">Tools</option>
-                <option value="sports">Sports</option>
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
               </select>
             </div>
 
