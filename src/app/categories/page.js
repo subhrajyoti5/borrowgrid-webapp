@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 
 const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL || 'https://api.app.borrowgrid.subhr.in/api/v1';
+  process.env.NEXT_PUBLIC_API_URL || 'https://api.borrowgrid.subhr.in/api/v1';
 
 const FALLBACK_CATEGORIES = [
   {

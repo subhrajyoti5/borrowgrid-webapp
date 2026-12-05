@@ -7,7 +7,7 @@ import { Send } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 
 const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL || 'https://api.app.borrowgrid.subhr.in/api/v1';
+  process.env.NEXT_PUBLIC_API_URL || 'https://api.borrowgrid.subhr.in/api/v1';
 
 export default function MessagesPage() {
   const router = useRouter();
